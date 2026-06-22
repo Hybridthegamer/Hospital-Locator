@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Locator &amp; Emergency Routing System</title>
+
+  <!-- Leaflet.js -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">&#9877;</span>
+        <div>
+          <h1>Hospital Locator</h1>
+          <p>Emergency Routing System</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search controls -->
+    <div class="search-controls" id="search-controls">
+      <div class="control-row">
+        <select id="filter-type" aria-label="Filter by hospital type">
+          <option value="all">All Types</option>
+          <option value="general">General Hospital</option>
+          <option value="teaching">Teaching Hospital</option>
+          <option value="specialist">Specialist Hospital</option>
+          <option value="private">Private Hospital</option>
+          <option value="clinic">Clinic</option>
+        </select>
+
+        <select id="filter-radius" aria-label="Search radius">
+          <option value="5">5 km</option>
+          <option value="10" selected>10 km</option>
+          <option value="20">20 km</option>
+          <option value="50">50 km</option>
+        </select>
+      </div>
+
+      <button id="locate-btn" class="btn btn-primary btn-full" onclick="locateUser()">
+        <span class="btn-icon">&#8982;</span> Locate Me &amp; Find Hospitals
+      </button>
+
+      <div class="manual-input-row" id="manual-input-row">
+        <input type="text" id="manual-address" placeholder="Or enter an address / city..." aria-label="Manual address input" />
+        <button class="btn btn-secondary" onclick="geocodeAddress()" aria-label="Search by address">&#128269;</button>
+      </div>
+    </div>
+
+    <!-- Status messages -->
+    <div id="status-bar" class="status-bar hidden" role="status" aria-live="polite"></div>
+
+    <!-- Hospital list / Route panel (swapped by JS) -->
+    <div id="content-panel">
+      <div id="hospital-list-panel">
+        <p class="placeholder-msg" id="placeholder-msg">
+          Click <strong>Locate Me</strong> to find hospitals near your current location.
+        </p>
+        <div id="hospital-list" role="list"></div>
+      </div>
+
+      <div id="route-panel" class="route-panel hidden">
+        <div class="route-header">
+          <button class="btn btn-ghost" onclick="clearRoute()" aria-label="Back to hospital list">
+            &#8592; Back
+          </button>
+          <h2 id="route-hospital-name"></h2>
+        </div>
+        <div class="route-summary" id="route-summary"></div>
+        <ol class="route-steps" id="route-steps"></ol>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── Map ─────────────────────────────────────────────────── -->
+  <main class="map-container">
+    <div id="map" role="main" aria-label="Interactive hospital map"></div>
+
+    <div id="loading-overlay" class="loading-overlay hidden" aria-label="Loading">
+      <div class="spinner"></div>
+      <p id="loading-text">Loading…</p>
+    </div>
+  </main>
+
+</div>
+
+<!-- Notification toast -->
+<div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>
+
+<script src="/js/map.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
