@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – Hospital Locator</title>
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+
+<!-- ── Login screen ──────────────────────────────────────────── -->
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span>&#9877;</span>
+      <h1>Hospital Locator</h1>
+      <p>Admin Dashboard</p>
+    </div>
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" required autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" />
+      </div>
+      <div id="login-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+    </form>
+    <p class="login-hint">
+      First time? Set up via <code>node scripts/create-admin.js</code> or
+      <code>POST /api/auth/setup</code>.
+    </p>
+  </div>
+</div>
+
+<!-- ── Dashboard ─────────────────────────────────────────────── -->
+<div id="dashboard" class="dashboard hidden">
+
+  <header class="dash-header">
+    <div class="dash-title">
+      <span class="dash-logo">&#9877;</span>
+      <h1>Hospital Locator &ndash; Admin</h1>
+    </div>
+    <div class="dash-actions">
+      <span id="admin-name" class="admin-badge"></span>
+      <button class="btn-outline" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="dash-body">
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-value" id="stat-total">—</span>
+        <span class="stat-label">Total Hospitals</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-active">—</span>
+        <span class="stat-label">Active</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-inactive">—</span>
+        <span class="stat-label">Inactive</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-teaching">—</span>
+        <span class="stat-label">Teaching</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="table-toolbar">
+      <h2>Hospital Registry</h2>
+      <button class="btn-primary" onclick="openAddModal()">&#43; Add Hospital</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table id="hospitals-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Updated</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="hospitals-tbody"></tbody>
+      </table>
+      <p id="table-empty" class="table-empty hidden">No hospital records found.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal: Add / Edit Hospital ─────────────────────────────── -->
+<div id="hospital-modal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title">Add Hospital</h2>
+      <button class="btn-icon-close" onclick="closeModal()" aria-label="Close">&times;</button>
+    </div>
+
+    <form id="hospital-form" onsubmit="submitHospitalForm(event)">
+      <input type="hidden" id="form-id" />
+
+      <div class="form-grid">
+        <div class="form-group col-2">
+          <label for="f-name">Hospital Name *</label>
+          <input type="text" id="f-name" required />
+        </div>
+
+        <div class="form-group col-2">
+          <label for="f-address">Address *</label>
+          <input type="text" id="f-address" required />
+        </div>
+
+        <div class="form-group">
+          <label for="f-lat">Latitude *</label>
+          <input type="number" id="f-lat" step="0.0000001" min="-90" max="90" required placeholder="e.g. 6.5167" />
+        </div>
+
+        <div class="form-group">
+          <label for="f-lon">Longitude *</label>
+          <input type="number" id="f-lon" step="0.0000001" min="-180" max="180" required placeholder="e.g. 3.3550" />
+        </div>
+
+        <div class="form-group">
+          <label for="f-phone">Phone *</label>
+          <input type="tel" id="f-phone" required />
+        </div>
+
+        <div class="form-group">
+          <label for="f-email">Email</label>
+          <input type="email" id="f-email" />
+        </div>
+
+        <div class="form-group">
+          <label for="f-type">Hospital Type *</label>
+          <select id="f-type" required>
+            <option value="">— Select —</option>
+            <option value="general">General Hospital</option>
+            <option value="teaching">Teaching Hospital</option>
+            <option value="specialist">Specialist Hospital</option>
+            <option value="private">Private Hospital</option>
+            <option value="clinic">Clinic</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="f-hours">Operating Hours</label>
+          <input type="text" id="f-hours" placeholder="e.g. 24 Hours or Mon–Fri 08:00–17:00" />
+        </div>
+
+        <div class="form-group col-2">
+          <label for="f-specialties">Specialties (comma-separated)</label>
+          <input type="text" id="f-specialties" placeholder="e.g. Cardiology, Paediatrics, ICU" />
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="f-24hrs" />
+            <span>Open 24 hours</span>
+          </label>
+        </div>
+
+        <div class="form-group" id="f-active-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="f-active" checked />
+            <span>Active (visible to users)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="form-error" class="error-msg hidden"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary" id="form-submit-btn">Save Hospital</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden" role="alert"></div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>
